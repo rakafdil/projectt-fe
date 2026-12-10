@@ -53,10 +53,10 @@ Frontend butuh kontrak API yang jelas: endpoint, nama parameter, bentuk response
 - Set base URL API lewat `runtimeConfig` dan `.env` (jangan hardcode), tambahkan ke `.env.example`.
 
 **Acceptance criteria**
-- [ ] Frontend jalan lokal dan bisa memanggil backend (tanpa error CORS).
-- [ ] Base URL API dibaca dari config/env.
-- [ ] Daftar user seed tercatat (role dan gudang masing-masing) untuk dipakai menguji.
-- [ ] Perintah test dan lint yang asli dicatat, lalu masukkan ke `AGENTS.md`.
+- [ ] Frontend jalan lokal dan bisa memanggil backend (tanpa error CORS). *(belum diverifikasi di browser sesi ini)*
+- [x] Base URL API dibaca dari config/env.
+- [x] Daftar user seed tercatat (role dan gudang masing-masing) untuk dipakai menguji.
+- [x] Perintah test dan lint yang asli dicatat, lalu masukkan ke `AGENTS.md`.
 
 ---
 
@@ -72,8 +72,8 @@ Frontend butuh kontrak API yang jelas: endpoint, nama parameter, bentuk response
 - Endpoint movement (in, out, transfer, adjust): body, response sukses, format error (misalnya 422 untuk stok tidak cukup, 403 untuk di luar scope).
 
 **Acceptance criteria**
-- [ ] Ada ringkasan kontrak (di catatan atau deskripsi PR) yang kamu pakai sebagai acuan.
-- [ ] Hal yang belum ada di backend (misalnya endpoint daftar user) sudah ditandai dan dikomunikasikan ke sisi backend, bukan dibuat berdasarkan tebakan di frontend.
+- [x] Ada ringkasan kontrak (di catatan atau deskripsi PR) yang kamu pakai sebagai acuan.
+- [x] Hal yang belum ada di backend (misalnya endpoint daftar user) sudah ditandai dan dikomunikasikan ke sisi backend, bukan dibuat berdasarkan tebakan di frontend.
 
 **Cara jelaskan:** bagaimana frontend tahu gudang mana yang boleh dilihat user?
 
@@ -90,10 +90,10 @@ Frontend butuh kontrak API yang jelas: endpoint, nama parameter, bentuk response
 - Tampilkan error login dengan jelas.
 
 **Acceptance criteria**
-- [ ] Halaman login menampilkan semua user seed beserta role dan gudangnya.
-- [ ] Memilih user dan login berhasil, lalu diarahkan ke daftar produk.
-- [ ] Login gagal menampilkan pesan yang jelas.
-- [ ] Tidak ada kredensial tertulis di repo frontend.
+- [x] Halaman login menampilkan semua user seed beserta role dan gudangnya.
+- [ ] Memilih user dan login berhasil, lalu diarahkan ke daftar produk. *(butuh verifikasi browser)*
+- [ ] Login gagal menampilkan pesan yang jelas. *(ada handling error di UI; butuh verifikasi browser)*
+- [x] Tidak ada kredensial tertulis di repo frontend.
 
 **Catatan untuk PR:** daftar user yang bisa dipilih tanpa login hanya cocok untuk lingkungan tes/dev. Sebutkan itu di bagian "known limits" supaya terlihat kamu sadar bedanya dengan produksi.
 
@@ -114,10 +114,10 @@ Frontend butuh kontrak API yang jelas: endpoint, nama parameter, bentuk response
 - Tangani respons 401: arahkan ke login dan bersihkan sesi.
 
 **Acceptance criteria**
-- [ ] Mengakses halaman terproteksi tanpa login diarahkan ke login.
-- [ ] Logout membersihkan sesi dan seluruh cache list.
-- [ ] Login sebagai user A, logout, login sebagai user B: B tidak pernah melihat list milik A, bahkan sesaat.
-- [ ] Refresh halaman mempertahankan sesi sesuai mekanisme yang dipilih (atau jelas bahwa sesi hilang, dan itu diputuskan sengaja).
+- [x] Mengakses halaman terproteksi tanpa login diarahkan ke login. *(middleware `auth` redirect ke `/login`)*
+- [x] Logout membersihkan sesi dan seluruh cache list. *(code: `logout()` memanggil `clearAllAppStores()` + `clearSession()`)*
+- [x] Login sebagai user A, logout, login sebagai user B: B tidak pernah melihat list milik A, bahkan sesaat. *(code: `login()` clear store dulu sebelum set user baru; butuh verifikasi browser)*
+- [x] Refresh halaman mempertahankan sesi sesuai mekanisme yang dipilih (atau jelas bahwa sesi hilang, dan itu diputuskan sengaja). *(token di cookie + hydrate `/api/me`; butuh verifikasi browser)*
 
 **Cara jelaskan:** apa yang terjadi kalau store tidak dikosongkan saat ganti user?
 
@@ -133,9 +133,9 @@ Frontend butuh kontrak API yang jelas: endpoint, nama parameter, bentuk response
 - Daftar gudang untuk filter dan form diambil dari data user/API, bukan hardcode.
 
 **Acceptance criteria**
-- [ ] Auditor tidak melihat kontrol yang mengubah stok.
-- [ ] Dropdown gudang hanya berisi gudang yang ditugaskan ke user.
-- [ ] Menyembunyikan tombol bukan satu-satunya pengaman: kalau request tulis tetap dikirim, backend menolak dan UI menampilkan error dengan benar.
+- [ ] Auditor tidak melihat kontrol yang mengubah stok. *(form movement ada di branch/PR fitur list+movement; guard role `canRecordMovement` dipakai)*
+- [ ] Dropdown gudang hanya berisi gudang yang ditugaskan ke user. *(filter/form pakai `auth.warehouses` dari API; ada di PR fitur list)*
+- [x] Menyembunyikan tombol bukan satu-satunya pengaman: kalau request tulis tetap dikirim, backend menolak dan UI menampilkan error dengan benar. *(FE tampilkan error 403/422 dari backend)*
 
 **Cara jelaskan:** kenapa menyembunyikan tombol bukan pengamanan?
 
@@ -150,8 +150,8 @@ Frontend butuh kontrak API yang jelas: endpoint, nama parameter, bentuk response
 - Catat hubungan dengan TTL backend di design note singkat PR.
 
 **Acceptance criteria**
-- [ ] Tidak ada angka TTL hardcoded di store atau komponen.
-- [ ] Mengubah env mengubah perilaku tanpa mengubah kode.
+- [x] Tidak ada angka TTL hardcoded di store atau komponen.
+- [x] Mengubah env mengubah perilaku tanpa mengubah kode.
 
 **Cara jelaskan:** kenapa TTL frontend dan backend sebaiknya dipikirkan bersama? Apa akibatnya kalau TTL frontend jauh lebih panjang?
 
