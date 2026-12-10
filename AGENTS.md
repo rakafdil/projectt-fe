@@ -61,6 +61,16 @@ The PR description must contain, in this order:
 
 Keep the PR clean: no unrelated changes, no commented-out code, no `console.log` leftovers.
 
+## Commands (real, dari `package.json`)
+
+- Dev server: `npm run dev` (Nuxt dev server)
+- Build: `npm run build`
+- Preview build: `npm run preview`
+- Type/lint check (saat ini): belum ada script lint/test di `package.json` (proyek awal Nuxt minimal).
+- Test (setelah FE-11): `npm run test` (Vitest) — akan ditambahkan saat setup test.
+
+Catatan: jalankan dari folder `projectt-fe/`. Backend harus jalan di `http://localhost:8000` (`projectt-be`, `php artisan serve`) dan sudah di-seed.
+
 ## Tests
 
 Where the project has a test setup, cover at least:
