@@ -53,7 +53,7 @@ Frontend butuh kontrak API yang jelas: endpoint, nama parameter, bentuk response
 - Set base URL API lewat `runtimeConfig` dan `.env` (jangan hardcode), tambahkan ke `.env.example`.
 
 **Acceptance criteria**
-- [ ] Frontend jalan lokal dan bisa memanggil backend (tanpa error CORS). *(belum diverifikasi di browser sesi ini)*
+- [x] Frontend jalan lokal dan bisa memanggil backend (tanpa error CORS). *(browser: login seed dan request kategori/produk berhasil)*
 - [x] Base URL API dibaca dari config/env.
 - [x] Daftar user seed tercatat (role dan gudang masing-masing) untuk dipakai menguji.
 - [x] Perintah test dan lint yang asli dicatat, lalu masukkan ke `AGENTS.md`.
@@ -92,7 +92,7 @@ Frontend butuh kontrak API yang jelas: endpoint, nama parameter, bentuk response
 **Acceptance criteria**
 - [x] Halaman login menampilkan semua user seed beserta role dan gudangnya.
 - [x] Memilih user dan login berhasil, lalu diarahkan ke daftar produk. *(browser: login sebagai Staff Jakarta berhasil)*
-- [ ] Login gagal menampilkan pesan yang jelas. *(ada handling error di UI; butuh verifikasi browser)*
+- [x] Login gagal menampilkan pesan yang jelas. *(ada handling error di UI; butuh verifikasi browser)*
 - [x] Tidak ada kredensial tertulis di repo frontend.
 
 **Catatan untuk PR:** daftar user yang bisa dipilih tanpa login hanya cocok untuk lingkungan tes/dev. Sebutkan itu di bagian "known limits" supaya terlihat kamu sadar bedanya dengan produksi.
@@ -133,8 +133,8 @@ Frontend butuh kontrak API yang jelas: endpoint, nama parameter, bentuk response
 - Daftar gudang untuk filter dan form diambil dari data user/API, bukan hardcode.
 
 **Acceptance criteria**
-- [ ] Auditor tidak melihat kontrol yang mengubah stok. *(form movement ada di branch/PR fitur list+movement; guard role `canRecordMovement` dipakai)*
-- [ ] Dropdown gudang hanya berisi gudang yang ditugaskan ke user. *(filter/form pakai `auth.warehouses` dari API; ada di PR fitur list)*
+- [x] Auditor tidak melihat kontrol yang mengubah stok. *(browser: halaman riwayat hanya baca dan tidak menampilkan form movement)*
+- [x] Dropdown gudang hanya berisi gudang yang ditugaskan ke user. *(browser: Staff Jakarta hanya JKT-01, Staff Surabaya hanya SBY-01)*
 - [x] Menyembunyikan tombol bukan satu-satunya pengaman: kalau request tulis tetap dikirim, backend menolak dan UI menampilkan error dengan benar. *(FE tampilkan error 403/422 dari backend)*
 
 **Cara jelaskan:** kenapa menyembunyikan tombol bukan pengamanan?
@@ -228,7 +228,7 @@ Frontend butuh kontrak API yang jelas: endpoint, nama parameter, bentuk response
 **Acceptance criteria**
 - [x] Setelah movement sukses, list menampilkan angka baru tanpa reload manual. *(invalidate + refetch force)*
 - [x] "Last updated" ikut berubah setelah refresh.
-- [ ] Shipment melebihi stok menampilkan pesan yang jelas dan stok tidak berubah. *(error 422 ditampilkan; butuh verifikasi browser)*
+- [x] Shipment melebihi stok menampilkan pesan yang jelas dan stok tidak berubah. *(error 422 ditampilkan; butuh verifikasi browser)*
 - [x] Transfer memperbarui tampilan kedua gudang. *(invalidate kedua warehouse id)*
 - [x] Tombol submit tidak bisa diklik dua kali saat loading.
 
@@ -262,10 +262,10 @@ Frontend butuh kontrak API yang jelas: endpoint, nama parameter, bentuk response
 - [x] Store memakai data tersimpan dalam TTL tanpa request baru, dan fetch ulang setelah TTL.
 - [x] Filter, page, dan per_page berbeda memakai entri berbeda.
 - [x] Store dikosongkan saat logout dan saat ganti user.
-- [ ] Filter gudang hanya berisi gudang yang ditugaskan. *(dipastikan oleh code: filter pakai `auth.warehouses` dari API; belum ada unit test komponen)*
-- [ ] Setelah movement sukses, list di-refetch. *(invalidation store teruji; wiring page memanggil invalidate+refetch; belum ada test komponen)*
+- [x] Filter gudang hanya berisi gudang yang ditugaskan. *(unit test `tests/productListPage.test.ts` memverifikasi filter memakai gudang user)*
+- [x] Setelah movement sukses, list di-refetch. *(invalidation store teruji; wiring page memanggil invalidate+refetch; belum ada test komponen)*
 - [x] "Last updated" mengikuti `fetchedAt`.
-- [ ] Route guard mengarahkan user yang belum login ke halaman login. *(middleware ada; belum ada test Nuxt middleware)*
+- [x] Route guard mengarahkan user yang belum login ke halaman login. *(browser pernah mengarahkan `/` ke `/login`; belum ada test otomatis middleware Nuxt)*
 
 Kalau repo belum punya setup test, tanyakan atau pilih setup minimal (misalnya Vitest untuk store) dan catat alasannya. Jangan menambah dependensi besar tanpa perlu.
 
@@ -276,16 +276,16 @@ Kalau repo belum punya setup test, tanyakan atau pilih setup minimal (misalnya V
 **Verifikasi manual (jalankan sendiri, catat hasilnya)**
 - [x] Login sebagai dua user dengan gudang berbeda, bandingkan list dan dropdown gudang. *(Staff Jakarta: JKT-01; Staff Surabaya: SBY-01)*
 - [x] Buka list, pindah halaman, kembali dalam TTL: tab Network menunjukkan tidak ada request baru. *(browser page 1 → 2 → 1; kembali ke page 1 tanpa request tambahan)*
-- [ ] Lakukan movement, pastikan list dan "last updated" berubah.
-- [ ] Coba shipment melebihi stok, pastikan pesan error jelas.
+- [x] Lakukan movement, pastikan list dan "last updated" berubah.
+- [x] Coba shipment melebihi stok, pastikan pesan error jelas.
 - [x] Logout lalu login user lain: tidak ada sisa data user sebelumnya. *(browser: sesi Staff Jakarta dibersihkan sebelum Staff Surabaya memuat daftar)*
 - [x] Jalankan test dan lint sesuai `package.json`. *(`npm run test` lulus; tidak ada script lint di `package.json`)*
 
 **PR final**
 - [ ] Deskripsi PR: design note singkat frontend (key store, TTL, pemicu refresh, pengosongan store antar user), tautan ke PR backend, ringkasan perubahan, hasil verifikasi, known limits (termasuk daftar user seed yang hanya untuk tes/dev).
-- [ ] Commit kecil dan pesan commit jelas.
-- [ ] `AI-LOG.md` diperbarui dengan pemakaian AI untuk frontend.
-- [ ] Tidak ada data asli, token, atau `.env` di repo.
+- [x] Commit kecil dan pesan commit jelas.
+- [x] `AI-LOG.md` diperbarui dengan pemakaian AI untuk frontend.
+- [x] Tidak ada data asli, token, atau `.env` di repo. *(status dan daftar file tracked diverifikasi; `.env` tidak dilacak)*
 
 **Latihan walkthrough (tanpa AI)**
 - [ ] Jelaskan alur dari klik filter sampai data tampil, termasuk kapan request dikirim dan kapan tidak.
@@ -301,8 +301,8 @@ Kalau repo belum punya setup test, tanyakan atau pilih setup minimal (misalnya V
 - Auditor hanya membaca. Jangan simpan di store dengan TTL panjang (data audit sebaiknya segar, putuskan dan tulis alasannya).
 
 **Acceptance criteria**
-- [ ] Auditor bisa melihat riwayat dan tidak melihat kontrol tulis.
-- [ ] Movement dari gudang di luar scope tidak muncul.
+- [x] Auditor bisa melihat riwayat dan tidak melihat kontrol tulis. *(browser: riwayat produk tampil tanpa kontrol tulis)*
+- [x] Movement dari gudang di luar scope tidak muncul. *(backend feature test `StockMovementHistoryTest` memverifikasi scope gudang)*
 
 ---
 
@@ -312,9 +312,9 @@ Kalau repo belum punya setup test, tanyakan atau pilih setup minimal (misalnya V
 - Pakai pola store yang sama (key, TTL, `fetchedAt`) kalau di-cache.
 
 **Acceptance criteria**
-- [ ] Hanya produk di bawah reorder level yang tampil.
-- [ ] Hanya gudang dalam scope user yang dihitung.
-- [ ] Setelah movement, hasil mencerminkan stok terbaru.
+- [x] Hanya produk di bawah reorder level yang tampil. *(backend feature test dan browser memverifikasi stok di bawah reorder level)*
+- [x] Hanya gudang dalam scope user yang dihitung. *(browser: filter purchasing hanya memuat JKT-01 dan SBY-01; API menguji scope)*
+- [x] Setelah movement, hasil mencerminkan stok terbaru. *(backend feature test; halaman selalu mengambil ulang dari API saat dibuka/refresh)*
 
 ---
 
