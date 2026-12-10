@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { buildProductListKey } from '~/utils/cacheKey'
 import { useProductListStore } from '~/stores/productList'
+import { buildProductListQuery, parseProductListQuery } from '~/utils/productListQuery'
 
 const apiFetchMock = vi.fn()
 
@@ -44,6 +45,51 @@ describe('buildProductListKey', () => {
     const diffPerPage = buildProductListKey({ ...base, per_page: 25 })
 
     expect(new Set([buildProductListKey(base), diffCategory, diffWarehouse, diffPage, diffPerPage]).size).toBe(5)
+  })
+
+  it('includes normalized search text in the key', () => {
+    const base = { category_id: 1, warehouse_id: 1, page: 1, per_page: 15 }
+
+    expect(buildProductListKey({ ...base, search: '  wrench  ' })).toBe(
+      buildProductListKey({ ...base, search: 'wrench' }),
+    )
+    expect(buildProductListKey({ ...base, search: 'wrench' })).not.toBe(
+      buildProductListKey({ ...base, search: 'bolt' }),
+    )
+  })
+})
+
+describe('product list URL query', () => {
+  it('parses filters and preserves an out-of-scope warehouse id for backend validation', () => {
+    expect(parseProductListQuery({
+      category_id: '2',
+      warehouse_id: '999',
+      search: '  wrench  ',
+      page: '3',
+      per_page: '25',
+    })).toEqual({
+      category_id: 2,
+      warehouse_id: 999,
+      search: 'wrench',
+      page: 3,
+      per_page: 25,
+    })
+  })
+
+  it('normalizes invalid parameters and serializes defaults with active filters', () => {
+    const filters = parseProductListQuery({
+      category_id: '0',
+      warehouse_id: 'invalid',
+      search: ' ',
+      page: '-1',
+      per_page: '1000',
+    })
+
+    expect(buildProductListQuery(filters, { tab: 'inventory' })).toEqual({
+      tab: 'inventory',
+      page: '1',
+      per_page: '15',
+    })
   })
 })
 
@@ -101,6 +147,24 @@ describe('useProductListStore', () => {
     expect(apiFetchMock).toHaveBeenCalledTimes(2)
     expect(store.getEntry({ category_id: 1, warehouse_id: 1, page: 1, per_page: 15 }).data?.total).toBe(1)
     expect(store.getEntry({ category_id: 1, warehouse_id: 1, page: 2, per_page: 15 }).data?.total).toBe(2)
+  })
+
+  it('fetches and caches different search queries separately', async () => {
+    apiFetchMock
+      .mockResolvedValueOnce({ ...makeResponse(1), data: [{ id: 1, sku: 'PRD-000001' }] })
+      .mockResolvedValueOnce({ ...makeResponse(1), data: [{ id: 2, sku: 'PRD-000010' }] })
+
+    const store = useProductListStore()
+    const base = { category_id: null, warehouse_id: null, page: 1, per_page: 15 }
+
+    const first = await store.fetchList({ ...base, search: '  PRD-000001  ' })
+    const second = await store.fetchList({ ...base, search: 'PRD-000010' })
+
+    expect(apiFetchMock).toHaveBeenCalledTimes(2)
+    expect(apiFetchMock.mock.calls[0][1].query).toMatchObject({ search: 'PRD-000001' })
+    expect(apiFetchMock.mock.calls[1][1].query).toMatchObject({ search: 'PRD-000010' })
+    expect(first.data[0].sku).toBe('PRD-000001')
+    expect(second.data[0].sku).toBe('PRD-000010')
   })
 
   it('dedupes concurrent fetch for the same key', async () => {

@@ -58,6 +58,7 @@
       </div>
     </section>
 
+
     <section v-if="auth.canRecordMovement" class="panel">
       <MovementForm
         :products="products"
@@ -140,6 +141,7 @@
 <script setup lang="ts">
 import type { Category, Product, ProductListFilters } from '~/types/api'
 import { getApiErrorMessage } from '~/utils/apiError'
+import { buildProductListQuery, parseProductListQuery } from '~/utils/productListQuery'
 
 definePageMeta({
   middleware: 'auth',
@@ -148,16 +150,12 @@ definePageMeta({
 const auth = useAuthStore()
 const listStore = useProductListStore()
 const { apiFetch } = useApi()
+const route = useRoute()
+const router = useRouter()
 
 const categories = ref<Category[]>([])
 
-const filters = reactive<ProductListFilters>({
-  category_id: null,
-  warehouse_id: null,
-  search: '',
-  page: 1,
-  per_page: 15,
-})
+const filters = reactive<ProductListFilters>(parseProductListQuery(route.query))
 
 const currentEntry = computed(() => listStore.getEntry(filters))
 const products = computed<Product[]>(() => currentEntry.value.data?.data ?? [])
@@ -205,7 +203,8 @@ async function loadList(force = false) {
 
 function applyFilters() {
   filters.page = 1
-  void loadList(false)
+  filters.search = filters.search?.trim() ?? ''
+  void syncQueryAndLoad()
 }
 
 function refreshList() {
@@ -214,7 +213,20 @@ function refreshList() {
 
 function goPage(page: number) {
   filters.page = page
-  void loadList(false)
+  void syncQueryAndLoad()
+}
+
+async function syncQueryAndLoad() {
+  await router.replace({ query: buildProductListQuery(filters, route.query) })
+  await loadList(false)
+}
+
+function sameFilters(left: ProductListFilters, right: ProductListFilters): boolean {
+  return left.category_id === right.category_id
+    && left.warehouse_id === right.warehouse_id
+    && left.search === right.search
+    && left.page === right.page
+    && left.per_page === right.per_page
 }
 
 async function onMovementSubmitted(affectedWarehouseIds: number[]) {
@@ -227,8 +239,20 @@ async function onMovementSubmitted(affectedWarehouseIds: number[]) {
 
 onMounted(async () => {
   await loadCategories()
+  await router.replace({ query: buildProductListQuery(filters, route.query) })
   await loadList(false)
 })
+
+watch(
+  () => route.query,
+  (query) => {
+    const nextFilters = parseProductListQuery(query)
+    if (sameFilters(filters, nextFilters)) return
+
+    Object.assign(filters, nextFilters)
+    void loadList(false)
+  },
+)
 </script>
 
 <style scoped>
