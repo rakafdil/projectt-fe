@@ -67,7 +67,7 @@ Keep the PR clean: no unrelated changes, no commented-out code, no `console.log`
 - Build: `npm run build`
 - Preview build: `npm run preview`
 - Type/lint check (saat ini): belum ada script lint/test di `package.json` (proyek awal Nuxt minimal).
-- Test (setelah FE-11): `npm run test` (Vitest) — akan ditambahkan saat setup test.
+- Test (FE-11): `npm run test` / `bun run test` (Vitest, happy-dom).
 
 Catatan: jalankan dari folder `projectt-fe/`. Backend harus jalan di `http://localhost:8000` (`projectt-be`, `php artisan serve`) dan sudah di-seed.
 
