@@ -257,13 +257,13 @@ Frontend butuh kontrak API yang jelas: endpoint, nama parameter, bentuk response
 **Tujuan:** bukti perilaku store dan alur utama (bagian dari nilai tes).
 
 **Tes minimal (sesuaikan dengan setup test di repo):**
-- [ ] Store memakai data tersimpan dalam TTL tanpa request baru, dan fetch ulang setelah TTL.
-- [ ] Filter, page, dan per_page berbeda memakai entri berbeda.
-- [ ] Store dikosongkan saat logout dan saat ganti user.
-- [ ] Filter gudang hanya berisi gudang yang ditugaskan.
-- [ ] Setelah movement sukses, list di-refetch.
-- [ ] "Last updated" mengikuti `fetchedAt`.
-- [ ] Route guard mengarahkan user yang belum login ke halaman login.
+- [x] Store memakai data tersimpan dalam TTL tanpa request baru, dan fetch ulang setelah TTL.
+- [x] Filter, page, dan per_page berbeda memakai entri berbeda.
+- [x] Store dikosongkan saat logout dan saat ganti user.
+- [ ] Filter gudang hanya berisi gudang yang ditugaskan. *(dipastikan oleh code: filter pakai `auth.warehouses` dari API; belum ada unit test komponen)*
+- [ ] Setelah movement sukses, list di-refetch. *(invalidation store teruji; wiring page memanggil invalidate+refetch; belum ada test komponen)*
+- [x] "Last updated" mengikuti `fetchedAt`.
+- [ ] Route guard mengarahkan user yang belum login ke halaman login. *(middleware ada; belum ada test Nuxt middleware)*
 
 Kalau repo belum punya setup test, tanyakan atau pilih setup minimal (misalnya Vitest untuk store) dan catat alasannya. Jangan menambah dependensi besar tanpa perlu.
 
