@@ -1,0 +1,22 @@
+{
+  "name": "projectt-fe",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@pinia-orm/nuxt": "2.0.0",
+    "@pinia/colada": ">=1.4.9",
+    "@pinia/colada-nuxt": "1.2.1",
+    "@pinia/nuxt": "1.0.3",
+    "nuxt": "^3.21.11",
+    "pinia": "^4.1.0",
+    "vue": "^3.5.40",
+    "vue-router": "^5.2.0"
+  }
+}
