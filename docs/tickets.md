@@ -91,7 +91,7 @@ Frontend butuh kontrak API yang jelas: endpoint, nama parameter, bentuk response
 
 **Acceptance criteria**
 - [x] Halaman login menampilkan semua user seed beserta role dan gudangnya.
-- [ ] Memilih user dan login berhasil, lalu diarahkan ke daftar produk. *(butuh verifikasi browser)*
+- [x] Memilih user dan login berhasil, lalu diarahkan ke daftar produk. *(browser: login sebagai Staff Jakarta berhasil)*
 - [ ] Login gagal menampilkan pesan yang jelas. *(ada handling error di UI; butuh verifikasi browser)*
 - [x] Tidak ada kredensial tertulis di repo frontend.
 
@@ -116,8 +116,8 @@ Frontend butuh kontrak API yang jelas: endpoint, nama parameter, bentuk response
 **Acceptance criteria**
 - [x] Mengakses halaman terproteksi tanpa login diarahkan ke login. *(middleware `auth` redirect ke `/login`)*
 - [x] Logout membersihkan sesi dan seluruh cache list. *(code: `logout()` memanggil `clearAllAppStores()` + `clearSession()`)*
-- [x] Login sebagai user A, logout, login sebagai user B: B tidak pernah melihat list milik A, bahkan sesaat. *(code: `login()` clear store dulu sebelum set user baru; butuh verifikasi browser)*
-- [x] Refresh halaman mempertahankan sesi sesuai mekanisme yang dipilih (atau jelas bahwa sesi hilang, dan itu diputuskan sengaja). *(token di cookie + hydrate `/api/me`; butuh verifikasi browser)*
+- [x] Login sebagai user A, logout, login sebagai user B: B tidak pernah melihat list milik A, bahkan sesaat. *(browser: Staff Jakarta logout lalu Staff Surabaya; halaman mulai tanpa data lama dan hanya menampilkan stok SBY-01)*
+- [x] Refresh halaman mempertahankan sesi sesuai mekanisme yang dipilih (atau jelas bahwa sesi hilang, dan itu diputuskan sengaja). *(browser: sesi Staff Jakarta tetap aktif setelah refresh; token di cookie + hydrate `/api/me`)*
 
 **Cara jelaskan:** apa yang terjadi kalau store tidak dikosongkan saat ganti user?
 
@@ -162,16 +162,17 @@ Frontend butuh kontrak API yang jelas: endpoint, nama parameter, bentuk response
 **Tujuan:** kembali ke list yang sama dalam TTL tidak memicu request baru.
 
 **Langkah**
-- Satu helper pembentuk key: category, warehouse, page, per_page (dinormalisasi: urutan tetap, nilai kosong dibuang).
+- Satu helper pembentuk key: category, warehouse, search, page, per_page (dinormalisasi: urutan tetap, search di-trim, nilai kosong dibuang).
 - Entri per key: `{ data, fetchedAt, loading, error }` (atau setara).
 - Fungsi ambil list: kalau entri ada dan `fetchedAt` masih dalam TTL, kembalikan dari store tanpa request. Kalau tidak, fetch.
 - Cegah request ganda: kalau fetch untuk key yang sama sedang berjalan, pakai ulang promise-nya.
 - Fungsi invalidasi (semua entri, atau entri untuk gudang tertentu). Putuskan mana yang dipakai dan tulis alasannya.
 
 **Acceptance criteria**
-- [x] Buka list, pindah halaman lain, kembali dalam TTL: tidak ada request baru di tab Network. *(implementasi store `isFresh` + return cached; verifikasi browser disarankan)*
+- [x] Buka list, pindah halaman lain, kembali dalam TTL: tidak ada request baru di tab Network. *(browser pagination page 1 → 2 → 1: hanya page 2 memicu request baru; total request tidak bertambah saat kembali ke page 1)*
 - [x] Setelah TTL lewat, kembali ke list memicu request baru. *(TTL dari runtimeConfig)*
 - [x] Filter, page, atau per_page berbeda memakai entri berbeda. *(key dinormalisasi di `utils/cacheKey.ts`)*
+- [x] Search berbeda memakai entri berbeda; spasi di awal/akhir search tidak membuat cache key baru. *(uji store; browser memastikan SKU search menjadi satu hasil dan query berbeda membuat request baru)*
 - [x] Dua panggilan bersamaan untuk key yang sama hanya mengirim satu request. *(dedupe `inFlight`)*
 
 **Cara jelaskan:** bagaimana key dibentuk dan kenapa dinormalisasi? Apa bedanya cache store ini dengan cache backend?
@@ -186,13 +187,14 @@ Frontend butuh kontrak API yang jelas: endpoint, nama parameter, bentuk response
 - Tabel/daftar produk: SKU, nama, kategori, stok per gudang (hanya gudang dalam scope), reorder level.
 - Filter kategori (dari API) dan filter gudang (hanya gudang user).
 - Paginasi dan pilihan `per_page` (batasi pilihan ke nilai wajar).
-- Hubungkan ke store FE-06. Sinkronkan filter ke URL query kalau memudahkan, tapi jangan sampai membuat key store tidak konsisten.
+- Hubungkan ke store FE-06. Sinkronkan filter `category_id`, `warehouse_id`, `search`, `page`, dan `per_page` ke URL query. `warehouse_id` dari URL tetap divalidasi backend; jangan memperluas opsi gudang di UI.
 
 **Acceptance criteria**
 - [x] Filter kategori dan gudang mengubah hasil dengan benar. *(query param ke API + key store per filter)*
 - [x] Gudang di luar scope tidak pernah muncul di filter maupun di kolom stok. *(dropdown dari `auth.warehouses` API; stok dari API sudah scoped)*
 - [x] Ganti halaman atau `per_page` memuat data yang sesuai.
-- [ ] Login sebagai dua user dengan scope berbeda menampilkan data berbeda. *(butuh verifikasi browser dengan 2 user)*
+- [x] Login sebagai dua user dengan scope berbeda menampilkan data berbeda. *(browser: Staff Jakarta hanya JKT-01, Staff Surabaya hanya SBY-01)*
+- [x] Filter dan paginasi tersinkron ke URL; `warehouse_id` di luar scope menghasilkan 403 dari backend, tanpa menampilkan data atau menambahkan gudang itu ke dropdown.
 
 ---
 
@@ -272,12 +274,12 @@ Kalau repo belum punya setup test, tanyakan atau pilih setup minimal (misalnya V
 ## FE-12: Verifikasi manual, PR final, AI log
 
 **Verifikasi manual (jalankan sendiri, catat hasilnya)**
-- [ ] Login sebagai dua user dengan gudang berbeda, bandingkan list dan dropdown gudang.
-- [ ] Buka list, pindah halaman, kembali dalam TTL: tab Network menunjukkan tidak ada request baru.
+- [x] Login sebagai dua user dengan gudang berbeda, bandingkan list dan dropdown gudang. *(Staff Jakarta: JKT-01; Staff Surabaya: SBY-01)*
+- [x] Buka list, pindah halaman, kembali dalam TTL: tab Network menunjukkan tidak ada request baru. *(browser page 1 → 2 → 1; kembali ke page 1 tanpa request tambahan)*
 - [ ] Lakukan movement, pastikan list dan "last updated" berubah.
 - [ ] Coba shipment melebihi stok, pastikan pesan error jelas.
-- [ ] Logout lalu login user lain: tidak ada sisa data user sebelumnya.
-- [ ] Jalankan test dan lint sesuai `package.json`.
+- [x] Logout lalu login user lain: tidak ada sisa data user sebelumnya. *(browser: sesi Staff Jakarta dibersihkan sebelum Staff Surabaya memuat daftar)*
+- [x] Jalankan test dan lint sesuai `package.json`. *(`npm run test` lulus; tidak ada script lint di `package.json`)*
 
 **PR final**
 - [ ] Deskripsi PR: design note singkat frontend (key store, TTL, pemicu refresh, pengosongan store antar user), tautan ke PR backend, ringkasan perubahan, hasil verifikasi, known limits (termasuk daftar user seed yang hanya untuk tes/dev).
