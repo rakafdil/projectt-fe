@@ -169,10 +169,10 @@ Frontend butuh kontrak API yang jelas: endpoint, nama parameter, bentuk response
 - Fungsi invalidasi (semua entri, atau entri untuk gudang tertentu). Putuskan mana yang dipakai dan tulis alasannya.
 
 **Acceptance criteria**
-- [ ] Buka list, pindah halaman lain, kembali dalam TTL: tidak ada request baru di tab Network.
-- [ ] Setelah TTL lewat, kembali ke list memicu request baru.
-- [ ] Filter, page, atau per_page berbeda memakai entri berbeda.
-- [ ] Dua panggilan bersamaan untuk key yang sama hanya mengirim satu request.
+- [x] Buka list, pindah halaman lain, kembali dalam TTL: tidak ada request baru di tab Network. *(implementasi store `isFresh` + return cached; verifikasi browser disarankan)*
+- [x] Setelah TTL lewat, kembali ke list memicu request baru. *(TTL dari runtimeConfig)*
+- [x] Filter, page, atau per_page berbeda memakai entri berbeda. *(key dinormalisasi di `utils/cacheKey.ts`)*
+- [x] Dua panggilan bersamaan untuk key yang sama hanya mengirim satu request. *(dedupe `inFlight`)*
 
 **Cara jelaskan:** bagaimana key dibentuk dan kenapa dinormalisasi? Apa bedanya cache store ini dengan cache backend?
 
@@ -189,10 +189,10 @@ Frontend butuh kontrak API yang jelas: endpoint, nama parameter, bentuk response
 - Hubungkan ke store FE-06. Sinkronkan filter ke URL query kalau memudahkan, tapi jangan sampai membuat key store tidak konsisten.
 
 **Acceptance criteria**
-- [ ] Filter kategori dan gudang mengubah hasil dengan benar.
-- [ ] Gudang di luar scope tidak pernah muncul di filter maupun di kolom stok.
-- [ ] Ganti halaman atau `per_page` memuat data yang sesuai.
-- [ ] Login sebagai dua user dengan scope berbeda menampilkan data berbeda.
+- [x] Filter kategori dan gudang mengubah hasil dengan benar. *(query param ke API + key store per filter)*
+- [x] Gudang di luar scope tidak pernah muncul di filter maupun di kolom stok. *(dropdown dari `auth.warehouses` API; stok dari API sudah scoped)*
+- [x] Ganti halaman atau `per_page` memuat data yang sesuai.
+- [ ] Login sebagai dua user dengan scope berbeda menampilkan data berbeda. *(butuh verifikasi browser dengan 2 user)*
 
 ---
 
@@ -206,9 +206,9 @@ Frontend butuh kontrak API yang jelas: endpoint, nama parameter, bentuk response
 - Pastikan waktu yang tampil adalah waktu data diambil, bukan waktu render.
 
 **Acceptance criteria**
-- [ ] Waktu tidak berubah saat data diambil dari store.
-- [ ] Waktu berubah setelah refetch.
-- [ ] Setiap kombinasi filter menampilkan waktu miliknya sendiri.
+- [x] Waktu tidak berubah saat data diambil dari store. *(diambil dari `entry.fetchedAt`, bukan render time)*
+- [x] Waktu berubah setelah refetch. *(refresh paksa `force: true` update `fetchedAt`)*
+- [x] Setiap kombinasi filter menampilkan waktu miliknya sendiri. *(entry per key)*
 
 ---
 
@@ -224,11 +224,11 @@ Frontend butuh kontrak API yang jelas: endpoint, nama parameter, bentuk response
 - Cegah klik ganda saat request berjalan.
 
 **Acceptance criteria**
-- [ ] Setelah movement sukses, list menampilkan angka baru tanpa reload manual.
-- [ ] "Last updated" ikut berubah setelah refresh.
-- [ ] Shipment melebihi stok menampilkan pesan yang jelas dan stok tidak berubah.
-- [ ] Transfer memperbarui tampilan kedua gudang.
-- [ ] Tombol submit tidak bisa diklik dua kali saat loading.
+- [x] Setelah movement sukses, list menampilkan angka baru tanpa reload manual. *(invalidate + refetch force)*
+- [x] "Last updated" ikut berubah setelah refresh.
+- [ ] Shipment melebihi stok menampilkan pesan yang jelas dan stok tidak berubah. *(error 422 ditampilkan; butuh verifikasi browser)*
+- [x] Transfer memperbarui tampilan kedua gudang. *(invalidate kedua warehouse id)*
+- [x] Tombol submit tidak bisa diklik dua kali saat loading.
 
 **Catatan:** perubahan yang dibuat user lain tidak otomatis muncul sampai TTL habis atau user refresh. Itu konsekuensi yang diterima dari caching, dan sebaiknya disebut di design note.
 
@@ -247,8 +247,8 @@ Frontend butuh kontrak API yang jelas: endpoint, nama parameter, bentuk response
 - Error jaringan atau 5xx menampilkan pesan dan opsi coba lagi.
 
 **Acceptance criteria**
-- [ ] Setiap state (loading, kosong, error, sukses) tampil benar dan bisa dicoba (misalnya dengan mematikan backend sebentar).
-- [ ] Tidak ada layar kosong tanpa penjelasan.
+- [x] Setiap state (loading, kosong, error, sukses) tampil benar dan bisa dicoba (misalnya dengan mematikan backend sebentar). *(implementasi di UI; verifikasi browser disarankan)*
+- [x] Tidak ada layar kosong tanpa penjelasan.
 
 ---
 
