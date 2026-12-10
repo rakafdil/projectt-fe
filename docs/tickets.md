@@ -282,7 +282,7 @@ Kalau repo belum punya setup test, tanyakan atau pilih setup minimal (misalnya V
 - [x] Jalankan test dan lint sesuai `package.json`. *(`npm run test` lulus; tidak ada script lint di `package.json`)*
 
 **PR final**
-- [ ] Deskripsi PR: design note singkat frontend (key store, TTL, pemicu refresh, pengosongan store antar user), tautan ke PR backend, ringkasan perubahan, hasil verifikasi, known limits (termasuk daftar user seed yang hanya untuk tes/dev).
+- [x] Deskripsi PR: design note singkat frontend (key store, TTL, pemicu refresh, pengosongan store antar user), tautan ke PR backend, ringkasan perubahan, hasil verifikasi, known limits (termasuk daftar user seed yang hanya untuk tes/dev). *(PR #8; target `master` karena remote tidak memiliki branch `main`)*
 - [x] Commit kecil dan pesan commit jelas.
 - [x] `AI-LOG.md` diperbarui dengan pemakaian AI untuk frontend.
 - [x] Tidak ada data asli, token, atau `.env` di repo. *(status dan daftar file tracked diverifikasi; `.env` tidak dilacak)*
