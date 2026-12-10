@@ -1,4 +1,4 @@
-import { defineStore } from 'pinia'
+import { defineStore, getActivePinia } from 'pinia'
 import type { AuthUser, LoginResponse, MeResponse, Warehouse } from '~/types/api'
 import { getApiErrorMessage } from '~/utils/apiError'
 
@@ -136,9 +136,9 @@ export const useAuthStore = defineStore('auth', {
  */
 function useProductListStoreSafe(): { $reset: () => void } | null {
   try {
-    const pinia = usePinia() as any
+    const pinia = getActivePinia() as any
     // 'productList' adalah id store yang dipakai di stores/productList.ts
-    return pinia._s.get('productList') ?? null
+    return pinia?._s?.get('productList') ?? null
   } catch {
     return null
   }
