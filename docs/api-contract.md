@@ -53,8 +53,8 @@ Password seed sama untuk semua user: `password` (dari seeder). Password **tidak 
 - `Movement`: `{ id, product_id, warehouse_id, type, quantity, note, created_by, created_at }`.
 
 ### Read-only (jika sempat)
-- `GET /api/products/{product}/movements` (auditor, manager) query: `warehouse_id?`, `page?`, `per_page?`.
-- `GET /api/stocks/low` (purchasing, manager) query: `warehouse_id?`, `per_page?`.
+- `GET /api/products/{product}/movements` (auditor, manager) query: `warehouse_id?`, `page?`, `per_page?`; hasil hanya mencakup gudang dalam scope dan diurutkan terbaru.
+- `GET /api/stocks/low` (purchasing, manager) query: `warehouse_id?`, `page?`, `per_page?`; hasil memuat stok di bawah reorder level dan disegarkan setiap halaman dibuka atau di-refresh.
 
 ## Error format (yang perlu ditangani FE)
 - `401`: unauthenticated -> redirect login + clear session.

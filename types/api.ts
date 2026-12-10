@@ -78,6 +78,19 @@ export interface StockMovement {
   creator?: { id: number; name: string; role: UserRole }
 }
 
+export interface LowStockItem {
+  id: number
+  product_id: number
+  warehouse_id: number
+  quantity: number
+  sku: string
+  product_name: string
+  unit: string
+  reorder_level: number
+  warehouse_name: string
+  warehouse_code: string
+}
+
 export interface ApiErrorData {
   message?: string
   errors?: Record<string, string[]>
