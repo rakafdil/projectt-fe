@@ -106,3 +106,42 @@ Ringkasan ini mencakup sesi implementasi FE yang tercatat dalam percakapan ini (
 - Modularisasi UI saat ini masih di working tree lokal (belum di-branch/commit/PR).
 - `MovementForm.vue` direstore ke versi committed terakhir (insiden pemotongan template); jika ada versi UI MovementForm yang lebih baru di editor/undo lokal, perlu direkonsiliasi manual lalu dimodularisasi ulang dengan aman.
 - UI belum memakai shadcn-vue (init gagal/stuck); styling saat ini CSS sederhana/non-bloat.
+
+
+## Bagian 3 — Log Sesi Antigravity (Modularisasi MovementForm & Migrasi Tailwind CSS)
+
+**Disusun oleh:** Antigravity  
+**Tanggal:** 10-11 Desember 2026
+
+Ringkasan sesi ini mencakup pemecahan `components/MovementForm.vue` menjadi komponen modular serta migrasi styling komponen, halaman, dan layout ke Tailwind CSS. Tidak ada kredensial, token, atau isi `.env` yang dicatat.
+
+### Prompt pengguna
+
+1. **Modularisasi `MovementForm.vue` & migrasi Tailwind** — "pecah komponen jadi modular di `components/MovementForm.vue` karena sekarang 1000++ halaman lebih. kalo bisa ganti tailwind aja deh, semua juga ganti kalo ubah jadi tailwind"
+2. **Pemilihan opsi desain & komponen reusable** — "1. Opsi A / 2. Opsi 1 / betul gitu aja. terus di komponen lain kalo ada yg reusable pake itu aja. atau kalo mudah pake shadcn juga aman"
+3. **Dokumentasi log akhir** — "isi bagianmu di `project-ai-logs.md` / okay, sekarang as a final, kamu rangkum chat kita di sesi ini / Summarize and document all prompt used in this project and save as project-ai-logs.md"
+
+### Hasil pekerjaan yang tercatat
+
+- **Setup Tailwind CSS (Opsi A)**:
+  - Memasang `@nuxtjs/tailwindcss` pada `package.json` dan mendaftarkannya di `modules` pada `nuxt.config.ts` (tanpa menambah dependency `shadcn-vue` agar tetap ringan).
+- **Modularisasi `components/MovementForm.vue` (Opsi 1)**:
+  - Menurunkan ukuran `components/MovementForm.vue` dari 1.875 baris menjadi ~360 baris tanpa `<style scoped>`.
+  - Membuat `components/SearchableSelect.vue` sebagai combobox *searchable* reusable (navigasi keyboard `ArrowUp`/`ArrowDown`/`Enter`/`Escape`, *click-outside*, tombol hapus pilihan, dan badge SKU/kode).
+  - Membuat `components/movement/MovementTypeTabs.vue` untuk segmented tabs (`in`, `out`, `transfer`, `adjust`).
+  - Membuat `components/movement/MovementStockPreview.vue` untuk simulasi perubahan stok dan pesan panduan/peringatan kontekstual.
+- **Migrasi komponen, halaman, dan layout lain ke Tailwind CSS**:
+  - `components/ProductFilters.vue` dimigrasi ke Tailwind dan menggunakan `components/SearchableSelect.vue` untuk dropdown Kategori dan Gudang.
+  - `components/ProductTable.vue`, `pages/index.vue`, `pages/login.vue`, dan `layouts/default.vue` dimigrasi ke utility class Tailwind.
+  - `assets/css/product-list.css` dihapus karena tidak lagi direferensikan.
+
+### Verifikasi yang tercatat
+
+- `npm run test` (Vitest): **2 file, 14 test lulus** (`tests/auth.store.test.ts`: 2 test, `tests/productList.store.test.ts`: 12 test).
+- `npm run build` (`nuxt build`): **berhasil** (`[nuxt:tailwindcss] Using default Tailwind CSS file`, `Build complete`).
+- Verifikasi visual dan interaksi end-to-end di browser **belum dijalankan** oleh agent pada sesi ini.
+
+### Batas cakupan / status
+
+- Seluruh perubahan masih berada di working tree lokal (belum di-commit / dibuat PR).
+- Log pada Bagian 3 hanya mencatat prompt, perubahan, dan hasil verifikasi yang benar-benar terjadi pada sesi ini.
