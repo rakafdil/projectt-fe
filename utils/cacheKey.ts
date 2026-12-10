@@ -1,6 +1,7 @@
 export interface ProductListKeyInput {
   category_id?: number | null
   warehouse_id?: number | null
+  search?: string | null
   page?: number
   per_page?: number
 }
@@ -11,13 +12,17 @@ export interface ProductListKeyInput {
  * Tujuan: filter yang secara logika sama selalu menghasilkan key yang sama.
  */
 export function buildProductListKey(input: ProductListKeyInput): string {
-  const normalized: Record<string, number> = {}
+  const normalized: Record<string, number | string> = {}
 
   if (input.category_id != null && input.category_id !== 0) {
     normalized.category_id = Number(input.category_id)
   }
   if (input.warehouse_id != null && input.warehouse_id !== 0) {
     normalized.warehouse_id = Number(input.warehouse_id)
+  }
+  const search = input.search?.trim()
+  if (search) {
+    normalized.search = search
   }
 
   normalized.page = Number(input.page ?? 1)
@@ -28,11 +33,12 @@ export function buildProductListKey(input: ProductListKeyInput): string {
     category_id: normalized.category_id,
     page: normalized.page,
     per_page: normalized.per_page,
+    search: normalized.search,
     warehouse_id: normalized.warehouse_id,
   }
 
   // Buang field opsional yang kosong.
-  const compact: Record<string, number> = {}
+  const compact: Record<string, number | string> = {}
   for (const [k, v] of Object.entries(ordered)) {
     if (v !== undefined && v !== null && !Number.isNaN(v)) {
       compact[k] = v

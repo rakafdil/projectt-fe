@@ -80,7 +80,8 @@ export const useProductListStore = defineStore('productList', {
       }
       if (filters.category_id) query.category_id = filters.category_id
       if (filters.warehouse_id) query.warehouse_id = filters.warehouse_id
-      if (filters.search) query.search = filters.search
+      const search = filters.search?.trim()
+      if (search) query.search = search
 
       const promise = apiFetch<PaginatedResponse<Product>>('/api/products', { query })
         .then((data) => {
