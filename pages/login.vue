@@ -1,48 +1,75 @@
 <template>
-  <div class="login-page">
-    <div class="card">
-      <h1>Login</h1>
-      <p class="muted">
+  <div class="flex justify-center py-6">
+    <div class="w-full max-w-4xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h1 class="text-2xl font-bold text-slate-900">Login</h1>
+      <p class="mt-2 text-sm text-slate-500">
         Pilih salah satu user seed di bawah, lalu masukkan password. (Daftar ini hanya untuk tes/dev.)
       </p>
 
-      <div class="seed-list">
+      <div class="my-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
         <button
           v-for="u in seedUsers"
           :key="u.email"
           type="button"
-          class="seed-item"
-          :class="{ active: form.email === u.email }"
+          class="rounded-xl border p-3 text-left transition"
+          :class="
+            form.email === u.email
+              ? 'border-indigo-600 bg-indigo-50 ring-1 ring-indigo-600/20'
+              : 'border-slate-300 bg-slate-50/70 hover:border-indigo-400 hover:bg-indigo-50/50'
+          "
           @click="selectUser(u)"
         >
-          <div class="seed-top">
-            <strong>{{ u.name }}</strong>
-            <span class="badge">{{ u.role }}</span>
+          <div class="mb-1 flex items-center justify-between gap-2">
+            <strong class="text-sm text-slate-900">{{ u.name }}</strong>
+            <span class="rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-semibold uppercase text-slate-900">
+              {{ u.role }}
+            </span>
           </div>
-          <div class="muted">{{ u.email }}</div>
-          <div class="muted">Gudang: {{ u.warehouses.join(', ') }}</div>
+          <div class="text-xs text-slate-500">{{ u.email }}</div>
+          <div class="mt-0.5 text-xs text-slate-500">Gudang: {{ u.warehouses.join(', ') }}</div>
         </button>
       </div>
 
-      <form class="form" @submit.prevent="onSubmit">
-        <label class="field">
-          <span>Email</span>
-          <input v-model="form.email" type="email" required placeholder="pilih user atau ketik email" />
+      <form class="grid max-w-md gap-3" @submit.prevent="onSubmit">
+        <label class="grid gap-1 text-sm">
+          <span class="font-medium text-slate-700">Email</span>
+          <input
+            v-model="form.email"
+            type="email"
+            required
+            placeholder="pilih user atau ketik email"
+            class="rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          />
         </label>
 
-        <label class="field">
-          <span>Password</span>
-          <input v-model="form.password" type="password" required placeholder="masukkan password seed" />
+        <label class="grid gap-1 text-sm">
+          <span class="font-medium text-slate-700">Password</span>
+          <input
+            v-model="form.password"
+            type="password"
+            required
+            placeholder="masukkan password seed"
+            class="rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          />
         </label>
 
-        <p v-if="error" class="error">{{ error }}</p>
+        <p
+          v-if="error"
+          class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
+        >
+          {{ error }}
+        </p>
 
-        <button class="btn primary" type="submit" :disabled="auth.loading">
+        <button
+          class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+          type="submit"
+          :disabled="auth.loading"
+        >
           {{ auth.loading ? 'Memproses...' : 'Login' }}
         </button>
       </form>
 
-      <p class="muted small">
+      <p class="mt-4 text-xs text-slate-500">
         Catatan: daftar user seed ditampilkan untuk kemudahan pengujian role/scope. Jangan gunakan pola ini di produksi.
       </p>
     </div>
@@ -93,23 +120,3 @@ async function onSubmit() {
   }
 }
 </script>
-
-<style scoped>
-.login-page { display: flex; justify-content: center; padding: 24px 0; }
-.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; max-width: 860px; width: 100%; }
-h1 { margin: 0 0 8px; }
-.muted { color: #6b7280; font-size: 14px; }
-.small { font-size: 12px; margin-top: 16px; }
-.seed-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 16px 0; }
-.seed-item { text-align: left; border: 1px solid #d1d5db; background: #fafafa; padding: 12px; border-radius: 10px; cursor: pointer; }
-.seed-item:hover { border-color: #818cf8; background: #f5f7ff; }
-.seed-item.active { border-color: #4f46e5; background: #eef2ff; }
-.seed-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 4px; }
-.badge { background: #e5e7eb; color: #111827; padding: 2px 8px; border-radius: 999px; font-size: 11px; text-transform: uppercase; }
-.form { display: grid; gap: 12px; max-width: 420px; }
-.field { display: grid; gap: 4px; font-size: 14px; }
-input { border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 12px; font-size: 14px; }
-.btn { border: 1px solid #4f46e5; background: #4f46e5; color: #fff; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
-.btn:disabled { opacity: 0.6; cursor: not-allowed; }
-.error { color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; padding: 8px 10px; border-radius: 8px; font-size: 14px; }
-</style>

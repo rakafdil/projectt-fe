@@ -1,33 +1,54 @@
 <template>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <strong>Multi-Warehouse Inventory</strong>
-        <span class="muted">projectt-fe</span>
+  <div class="min-h-screen bg-slate-50 font-sans text-slate-800">
+    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 py-3.5">
+      <div class="flex items-baseline gap-2.5">
+        <strong class="text-base font-bold text-slate-900">Multi-Warehouse Inventory</strong>
+        <span class="text-xs text-slate-500">projectt-fe</span>
       </div>
 
-      <nav v-if="auth.isLoggedIn" class="nav">
-        <NuxtLink to="/" class="nav-link">Produk</NuxtLink>
-        <NuxtLink v-if="auth.canViewLowStock" to="/low-stock" class="nav-link">Stok Rendah</NuxtLink>
+      <nav v-if="auth.isLoggedIn" class="flex items-center gap-2">
+        <NuxtLink
+          to="/"
+          class="rounded-md px-2.5 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
+          active-class="bg-indigo-50 text-indigo-800"
+        >
+          Produk
+        </NuxtLink>
+        <NuxtLink
+          v-if="auth.canViewLowStock"
+          to="/low-stock"
+          class="rounded-md px-2.5 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
+          active-class="bg-indigo-50 text-indigo-800"
+        >
+          Stok Rendah
+        </NuxtLink>
       </nav>
 
-      <div v-if="auth.isLoggedIn" class="user-box">
-        <div class="user-meta">
-          <span class="user-name">{{ auth.user?.name }}</span>
-          <span class="badge">{{ auth.role }}</span>
+      <div v-if="auth.isLoggedIn" class="ml-auto flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-semibold text-slate-900">{{ auth.user?.name }}</span>
+          <span class="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium uppercase text-slate-900">
+            {{ auth.role }}
+          </span>
         </div>
-        <div class="warehouses muted">
+        <div class="max-w-xs truncate text-xs text-slate-500">
           Gudang:
           <span v-if="auth.warehouses.length">
             {{ auth.warehouses.map((w) => w.code || w.name).join(', ') }}
           </span>
           <span v-else>(tidak ada)</span>
         </div>
-        <button class="btn secondary" type="button" @click="onLogout">Logout</button>
+        <button
+          class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+          type="button"
+          @click="onLogout"
+        >
+          Logout
+        </button>
       </div>
     </header>
 
-    <main class="main">
+    <main class="mx-auto max-w-7xl p-5">
       <slot />
     </main>
   </div>
@@ -41,22 +62,3 @@ async function onLogout() {
   await navigateTo('/login')
 }
 </script>
-
-<style scoped>
-.app-shell { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: #1f2937; background: #f6f7fb; min-height: 100vh; }
-.topbar { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 14px 20px; background: #fff; border-bottom: 1px solid #e5e7eb; flex-wrap: wrap; }
-.brand { display: flex; gap: 10px; align-items: baseline; }
-.muted { color: #6b7280; font-size: 13px; }
-.nav { display: flex; gap: 10px; }
-.nav-link { color: #374151; text-decoration: none; padding: 6px 10px; border-radius: 6px; }
-.nav-link.router-link-active { background: #eef2ff; color: #3730a3; }
-.user-box { display: flex; gap: 12px; align-items: center; margin-left: auto; flex-wrap: wrap; }
-.user-meta { display: flex; gap: 8px; align-items: center; }
-.user-name { font-weight: 600; }
-.badge { background: #e5e7eb; color: #111827; padding: 2px 8px; border-radius: 999px; font-size: 12px; text-transform: uppercase; }
-.warehouses { max-width: 320px; }
-.main { padding: 20px; max-width: 1280px; margin: 0 auto; }
-.btn { border: 1px solid #d1d5db; background: #fff; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
-.btn:hover { background: #f9fafb; }
-.btn.secondary { background: #fff; }
-</style>

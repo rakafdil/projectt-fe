@@ -1,275 +1,149 @@
 <template>
-    <!-- Filter Panel -->
-    <section class="panel filter-panel">
-      <div class="filter-panel-head">
-        <div class="filter-panel-title">
-          <svg class="icon muted-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+  <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <div class="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-sm font-bold text-slate-900">
+        <svg
+          class="h-4 w-4 text-slate-400"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+        </svg>
+        <span>Filter Pencarian</span>
+      </div>
+
+      <span
+        v-if="list.hasUnappliedChanges"
+        class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800"
+      >
+        Perubahan belum diterapkan
+      </span>
+    </div>
+
+    <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[minmax(220px,1.5fr)_minmax(190px,1fr)_minmax(210px,1.2fr)_110px_auto]">
+      <!-- Search Input -->
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-semibold text-slate-700" for="product-search">
+          Cari (Nama / SKU)
+        </label>
+        <div class="relative flex items-center">
+          <svg
+            class="pointer-events-none absolute left-3 h-4 w-4 text-slate-400"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
-          <span>Filter Pencarian</span>
-        </div>
-
-        <span v-if="list.hasUnappliedChanges" class="pending-badge">
-          Perubahan belum diterapkan
-        </span>
-      </div>
-
-      <div class="filters-grid">
-        <!-- Search Input -->
-        <div class="field">
-          <label class="field-label" for="product-search">Cari (Nama / SKU)</label>
-          <div class="input-wrap">
-            <svg class="icon input-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <input
-              id="product-search"
-              v-model="list.draftFilters.search"
-              class="control control-with-left"
-              :class="{ 'control-with-right': Boolean(list.draftFilters.search) }"
-              type="text"
-              placeholder="Contoh: PRD-000001 atau nama..."
-              @keyup.enter="list.applyFilters"
-            />
-            <button
-              v-if="list.draftFilters.search"
-              type="button"
-              class="clear-btn"
-              title="Hapus teks pencarian"
-              @click="list.draftFilters.search = ''"
-            >
-              &times;
-            </button>
-          </div>
-        </div>
-
-        <!-- Searchable Dropdown: Kategori -->
-        <div ref="categoryDropdownRef" class="field dropdown-field">
-          <label class="field-label">Kategori</label>
-          <div class="combobox">
-            <button
-              type="button"
-              class="control combobox-trigger"
-              :class="{ open: list.openDropdown === 'category', 'has-value': list.draftFilters.category_id !== null }"
-              :aria-expanded="list.openDropdown === 'category'"
-              @click="list.toggleDropdown('category')"
-              @keydown="list.onTriggerKeydown($event, 'category')"
-            >
-              <span class="combobox-value">{{ list.selectedCategoryLabel }}</span>
-              <span class="combobox-icons">
-                <span
-                  v-if="list.draftFilters.category_id !== null"
-                  role="button"
-                  tabindex="-1"
-                  class="clear-inline"
-                  title="Hapus pilihan kategori"
-                  @click.stop="list.selectCategory(null)"
-                >
-                  &times;
-                </span>
-                <svg class="icon chevron" :class="{ rotated: list.openDropdown === 'category' }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
-              </span>
-            </button>
-
-            <div v-if="list.openDropdown === 'category'" class="combobox-menu">
-              <div class="combobox-search-box">
-                <svg class="icon search-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="11" cy="11" r="8" />
-                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                </svg>
-                <input
-                  ref="categorySearchInput"
-                  v-model="list.categoryQuery"
-                  type="text"
-                  class="combobox-search-input"
-                  placeholder="Cari kategori..."
-                  @keydown="list.onMenuKeydown($event, 'category')"
-                />
-              </div>
-
-              <ul class="combobox-list" role="listbox">
-                <li
-                  role="option"
-                  :aria-selected="list.draftFilters.category_id === null"
-                  class="combobox-option"
-                  :class="{
-                    selected: list.draftFilters.category_id === null,
-                    highlighted: list.highlightedIndex === 0,
-                  }"
-                  @mouseenter="list.highlightedIndex = 0"
-                  @click="list.selectCategory(null)"
-                >
-                  <span>Semua kategori</span>
-                  <svg v-if="list.draftFilters.category_id === null" class="icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                </li>
-
-                <li
-                  v-for="(c, idx) in list.filteredCategories"
-                  :key="c.id"
-                  role="option"
-                  :aria-selected="list.draftFilters.category_id === c.id"
-                  class="combobox-option"
-                  :class="{
-                    selected: list.draftFilters.category_id === c.id,
-                    highlighted: list.highlightedIndex === idx + 1,
-                  }"
-                  @mouseenter="list.highlightedIndex = idx + 1"
-                  @click="list.selectCategory(c.id)"
-                >
-                  <span>{{ c.name }}</span>
-                  <svg v-if="list.draftFilters.category_id === c.id" class="icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                </li>
-
-                <li v-if="list.filteredCategories.length === 0" class="combobox-empty">
-                  Kategori "{{ list.categoryQuery }}" tidak ditemukan
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <!-- Searchable Dropdown: Gudang -->
-        <div ref="warehouseDropdownRef" class="field dropdown-field">
-          <label class="field-label">Gudang</label>
-          <div class="combobox">
-            <button
-              type="button"
-              class="control combobox-trigger"
-              :class="{ open: list.openDropdown === 'warehouse', 'has-value': list.draftFilters.warehouse_id !== null }"
-              :aria-expanded="list.openDropdown === 'warehouse'"
-              @click="list.toggleDropdown('warehouse')"
-              @keydown="list.onTriggerKeydown($event, 'warehouse')"
-            >
-              <span class="combobox-value">{{ list.selectedWarehouseLabel }}</span>
-              <span class="combobox-icons">
-                <span
-                  v-if="list.draftFilters.warehouse_id !== null"
-                  role="button"
-                  tabindex="-1"
-                  class="clear-inline"
-                  title="Hapus pilihan gudang"
-                  @click.stop="list.selectWarehouse(null)"
-                >
-                  &times;
-                </span>
-                <svg class="icon chevron" :class="{ rotated: list.openDropdown === 'warehouse' }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
-              </span>
-            </button>
-
-            <div v-if="list.openDropdown === 'warehouse'" class="combobox-menu">
-              <div class="combobox-search-box">
-                <svg class="icon search-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="11" cy="11" r="8" />
-                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                </svg>
-                <input
-                  ref="warehouseSearchInput"
-                  v-model="list.warehouseQuery"
-                  type="text"
-                  class="combobox-search-input"
-                  placeholder="Cari kode atau nama gudang..."
-                  @keydown="list.onMenuKeydown($event, 'warehouse')"
-                />
-              </div>
-
-              <ul class="combobox-list" role="listbox">
-                <li
-                  role="option"
-                  :aria-selected="list.draftFilters.warehouse_id === null"
-                  class="combobox-option"
-                  :class="{
-                    selected: list.draftFilters.warehouse_id === null,
-                    highlighted: list.highlightedIndex === 0,
-                  }"
-                  @mouseenter="list.highlightedIndex = 0"
-                  @click="list.selectWarehouse(null)"
-                >
-                  <span>Semua gudang (dalam scope)</span>
-                  <svg v-if="list.draftFilters.warehouse_id === null" class="icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                </li>
-
-                <li
-                  v-for="(w, idx) in list.filteredWarehouses"
-                  :key="w.id"
-                  role="option"
-                  :aria-selected="list.draftFilters.warehouse_id === w.id"
-                  class="combobox-option"
-                  :class="{
-                    selected: list.draftFilters.warehouse_id === w.id,
-                    highlighted: list.highlightedIndex === idx + 1,
-                  }"
-                  @mouseenter="list.highlightedIndex = idx + 1"
-                  @click="list.selectWarehouse(w.id)"
-                >
-                  <span class="warehouse-option-text">
-                    <span class="wh-code">{{ w.code }}</span>
-                    <span>{{ w.name }}</span>
-                  </span>
-                  <svg v-if="list.draftFilters.warehouse_id === w.id" class="icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                </li>
-
-                <li v-if="list.filteredWarehouses.length === 0" class="combobox-empty">
-                  Gudang "{{ list.warehouseQuery }}" tidak ditemukan
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <!-- Per Page -->
-        <div class="field field-small">
-          <label class="field-label" for="per-page-select">Per page</label>
-          <select id="per-page-select" v-model.number="list.draftFilters.per_page" class="control">
-            <option :value="10">10</option>
-            <option :value="15">15</option>
-            <option :value="25">25</option>
-            <option :value="50">50</option>
-          </select>
-        </div>
-
-        <!-- Actions -->
-        <div class="field field-actions">
-          <span class="field-label sr-only">Aksi</span>
-          <div class="action-buttons">
-            <button
-              class="btn btn-primary"
-              :class="{ 'btn-attention': list.hasUnappliedChanges }"
-              type="button"
-              @click="list.applyFilters"
-            >
-              Terapkan
-            </button>
-            <button
-              v-if="list.hasActiveFilters || list.hasUnappliedChanges"
-              class="btn btn-ghost"
-              type="button"
-              title="Kembalikan semua filter ke awal"
-              @click="list.resetFilters"
-            >
-              Reset
-            </button>
-          </div>
+          <input
+            id="product-search"
+            v-model="list.draftFilters.search"
+            class="h-10 w-full rounded-lg border border-slate-300 bg-white pl-9 text-sm text-slate-900 placeholder-slate-400 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            :class="list.draftFilters.search ? 'pr-8' : 'pr-3'"
+            type="text"
+            placeholder="Contoh: PRD-000001 atau nama..."
+            @keyup.enter="list.applyFilters"
+          />
+          <button
+            v-if="list.draftFilters.search"
+            type="button"
+            class="absolute right-2 flex h-5 w-5 items-center justify-center rounded-full text-base leading-none text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            title="Hapus teks pencarian"
+            @click="list.draftFilters.search = ''"
+          >
+            &times;
+          </button>
         </div>
       </div>
-    </section>
+
+      <!-- Searchable Dropdown: Kategori -->
+      <SearchableSelect
+        v-model="list.draftFilters.category_id"
+        label="Kategori"
+        :options="categoryOptions"
+        :empty-value="null"
+        all-option-label="Semua kategori"
+        search-placeholder="Cari kategori..."
+        empty-text="Kategori tidak ditemukan."
+        clear-label="Hapus pilihan kategori"
+      />
+
+      <!-- Searchable Dropdown: Gudang -->
+      <SearchableSelect
+        v-model="list.draftFilters.warehouse_id"
+        label="Gudang"
+        :options="warehouseOptions"
+        :empty-value="null"
+        all-option-label="Semua gudang (dalam scope)"
+        search-placeholder="Cari kode atau nama gudang..."
+        empty-text="Gudang tidak ditemukan."
+        clear-label="Hapus pilihan gudang"
+      />
+
+      <!-- Per Page -->
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-semibold text-slate-700" for="per-page-select">
+          Per page
+        </label>
+        <select
+          id="per-page-select"
+          v-model.number="list.draftFilters.per_page"
+          class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+        >
+          <option :value="10">10</option>
+          <option :value="15">15</option>
+          <option :value="25">25</option>
+          <option :value="50">50</option>
+        </select>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex flex-col justify-end">
+        <div class="flex items-center gap-2">
+          <button
+            class="inline-flex h-10 flex-1 items-center justify-center rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 xl:flex-none"
+            :class="list.hasUnappliedChanges ? 'ring-2 ring-amber-400 ring-offset-1' : ''"
+            type="button"
+            @click="list.applyFilters"
+          >
+            Terapkan
+          </button>
+          <button
+            v-if="list.hasActiveFilters || list.hasUnappliedChanges"
+            class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            type="button"
+            title="Kembalikan semua filter ke awal"
+            @click="list.resetFilters"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
 </template>
 
 <script setup lang="ts">
 import type { ProductListPageState } from '~/composables/useProductListPage'
 
-defineProps<{ list: ProductListPageState }>()
-</script>
+const props = defineProps<{ list: ProductListPageState }>()
 
+const categoryOptions = computed(() =>
+  props.list.categories.map((c) => ({
+    id: c.id,
+    label: c.name,
+  })),
+)
+
+const warehouseOptions = computed(() =>
+  props.list.auth.warehouses.map((w) => ({
+    id: w.id,
+    label: w.name,
+    badge: w.code,
+  })),
+)
+</script>
