@@ -22,6 +22,14 @@
         >
           Stok Rendah
         </NuxtLink>
+        <NuxtLink
+          v-if="auth.canViewMovements"
+          to="/movement-history"
+          class="rounded-md px-2.5 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
+          active-class="bg-indigo-50 text-indigo-800"
+        >
+          Riwayat Movement
+        </NuxtLink>
       </nav>
 
       <div v-if="auth.isLoggedIn" class="ml-auto flex flex-wrap items-center gap-3">
